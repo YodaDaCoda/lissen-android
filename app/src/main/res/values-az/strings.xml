@@ -115,7 +115,6 @@
     <string name="continue_playback_shortcut_description">Dinləməyə davam et</string>
     <string name="offline_cache_is_empty">Hələ yadda saxlanılmış məzmun yoxdur</string>
     <string name="settings_screen_cached_items_title">Endirmələr</string>
-    <string name="settings_screen_cached_items_hint">Yadda saxlanılmış məzmunu idarə edin</string>
     <string name="volume_boost_disabled">Deaktivdir</string>
     <string name="volume_boost_title">Səsin gücləndirilməsi</string>
     <string name="playing_item_details_time_remaining">Qalan vaxt</string>
