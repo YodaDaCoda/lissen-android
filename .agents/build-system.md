@@ -78,15 +78,20 @@ system Gradle, so the pinned SDK/JDK are on `PATH`.
 
 ## Running on the emulator
 
-Create the AVD outside the repo and boot it headless (needs `/dev/kvm`):
+Use the helpers in `tools/emu/` (all go through `devenv shell`; needs `/dev/kvm`):
 
 ```bash
-export ANDROID_AVD_HOME=/path/outside/repo/avd ANDROID_USER_HOME=/path/outside/repo/androiduser
-devenv shell -- bash -c 'avdmanager create avd -n lissen36 -k "system-images;android-36;google_apis_playstore;x86_64" -d pixel_6'
-devenv shell -- emulator -avd lissen36 -no-window -no-audio -no-snapshot -gpu swangle_indirect -cores 4 -memory 3072
-adb install -r app/build/outputs/apk/dev/app-dev.apk   # installs as org.grakovne.lissen.dev
-adb shell am start -n org.grakovne.lissen.dev/org.grakovne.lissen.ui.activity.AppActivity
+tools/emu/boot.sh [--headless]   # creates the API 36 AVD if missing, boots it, waits until installs work
+tools/emu/install.sh             # installs app-dev.apk (org.grakovne.lissen.dev) and starts it
+tools/emu/shot.sh out.png        # screenshot
+tools/emu/ui.sh                  # on-screen text with the pixel centre of each, for `adb shell input tap x y`
 ```
+
+The AVD lives in the fixed `/tmp/avd`: outside the repo, and outside any session's scratch folder
+(those get wiped, which made boot fail with "Unknown AVD name"). `/tmp` is cleared on reboot;
+`boot.sh` recreates the AVD. Inside `devenv shell` the android module resets `ANDROID_AVD_HOME` to the
+repo's `.android/`, so the helpers pass the `/tmp/avd` paths after `devenv shell --`; exporting them
+beforehand is not enough.
 
 - **Use the API 36 image, not 37.0.** On the 37.0 preview image `surfaceflinger` aborts
   (`Assertion failed: !rcEnc->featureInfo()->hasReadColorBufferDma`) in every `-gpu` mode, which
@@ -97,9 +102,21 @@ adb shell am start -n org.grakovne.lissen.dev/org.grakovne.lissen.ui.activity.Ap
 - `-PsingleAbi=true` keeps arm64-v8a by default; the x86_64 image also runs arm64 (translated), or
   pass `-PtargetAbi=x86_64` for a native build.
 - The guest restarts if the host is starved (other Gradle/Kotlin daemons); check `uptime`/`free`.
-- No Audiobookshelf server is needed to see the wizard, login, and Preferences (reachable from
-  the login screen's gear): enough to check the settings slices. Playback needs a server.
-- `adb exec-out screencap -p > shot.png` for screenshots; `uiautomator dump` for UI text.
+- No server is needed to see the wizard, login, and Preferences (reachable from the login
+  screen's gear). For playback, Auto-cache and the player, run the mock server
+  (`tools/mock-abs/server.py`, a hand-written stand-in for Audiobookshelf, not the real thing),
+  then log in on the emulator with server `http://10.0.2.2:13378`, user `demo`, any password.
+  It serves "The Test Book" (3 tracks, 5 chapters, about 12 min, 40% played) and "A Short Story"
+  (one 90 s track) as generated WAV tones with range requests. It implements only what Lissen
+  calls, so a pass proves nothing about real Audiobookshelf quirks, formats or file sizes.
+- **A human can only type into the window if `hw.keyboard=no`** (`boot.sh` sets it): with the
+  default hardware keyboard the on-screen keyboard never appears.
+- **Typing with `adb shell input text`:** the first tap on a field raises the keyboard and shifts
+  the layout, so fixed coordinates for the next fields miss and every string lands in the first
+  field. Focus the first field, then `input keyevent 61` (Tab) between fields; clear one with
+  `input keycombination 113 29` (ctrl+a) then `input keyevent 67`.
+- `devenv shell -- adb ...` prints its banner on stdout, so a binary `exec-out screencap -p` through
+  it is not a valid PNG. Use `tools/emu/shot.sh`, which strips it.
 
 ## When to build (hard rule)
 
