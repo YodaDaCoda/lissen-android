@@ -76,6 +76,17 @@ project needs:
 Run builds through `devenv shell -- ./gradlew ...` (or inside `devenv shell`) rather than a bare
 system Gradle, so the pinned SDK/JDK are on `PATH`.
 
+## Formatting
+
+Kotlin is formatted with ktlint's default `standard` rules, which upstream's code already follows.
+`scripts/fmt.sh` formats the tree, `scripts/fmt.sh --check` only reports. `devenv.nix` also wires a
+pre-commit hook (devenv git-hooks) that runs ktlint on the `.kt` files a commit touches. This is
+fork-only tooling and its own slice: upstream has no such hook, so it never goes into a feature slice.
+
+The hook is installed into the repository's shared `.git/hooks` when you enter `devenv shell`, with
+the path of the checkout you entered it from. In a worktree, enter `devenv shell` there before
+committing, and again in the main checkout after removing the worktree.
+
 ## Running on the emulator
 
 Use the helpers in `tools/emu/` (all go through `devenv shell`; needs `/dev/kvm`):

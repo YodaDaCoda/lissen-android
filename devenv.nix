@@ -28,5 +28,15 @@
   languages.java.enable = true;
   languages.java.jdk.package = pkgs.jdk25;
 
-  packages = [ pkgs.git ];
+  packages = [ pkgs.git pkgs.ktlint ];
+
+  # Fork-only: ktlint (default "standard" rules, which upstream's code already follows) on the
+  # Kotlin files a commit touches. See scripts/fmt.sh for the whole tree.
+  git-hooks.hooks.ktlint-staged = {
+    enable = true;
+    name = "ktlint";
+    entry = "${pkgs.ktlint}/bin/ktlint --relative";
+    files = "\\.kt$";
+    language = "system";
+  };
 }
