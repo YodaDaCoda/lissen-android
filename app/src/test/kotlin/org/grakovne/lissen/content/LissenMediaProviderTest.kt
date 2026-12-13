@@ -19,6 +19,8 @@ import org.grakovne.lissen.common.EpisodeOrderingOption
 import org.grakovne.lissen.common.LibraryGrouping
 import org.grakovne.lissen.common.LibraryOrderingDirection
 import org.grakovne.lissen.content.cache.persistent.LocalCacheRepository
+import org.grakovne.lissen.content.cache.persistent.api.EntityDetailsRepository
+import org.grakovne.lissen.content.cache.persistent.api.EntityKind
 import org.grakovne.lissen.content.cache.temporary.CachedBookmarkProvider
 import org.grakovne.lissen.content.cache.temporary.CachedCoverProvider
 import org.grakovne.lissen.domain.Book
@@ -26,6 +28,7 @@ import org.grakovne.lissen.domain.BookFile
 import org.grakovne.lissen.domain.Bookmark
 import org.grakovne.lissen.domain.BookmarkSyncState
 import org.grakovne.lissen.domain.DetailedItem
+import org.grakovne.lissen.domain.EntityDetails
 import org.grakovne.lissen.domain.Library
 import org.grakovne.lissen.domain.LibraryEntry
 import org.grakovne.lissen.domain.LibraryType
@@ -42,6 +45,7 @@ import org.grakovne.lissen.domain.UserAccount
 import org.grakovne.lissen.persistence.preferences.LibraryPreferences
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -54,6 +58,7 @@ class LissenMediaProviderTest {
   private val cachedCoverProvider = mockk<CachedCoverProvider>(relaxed = true)
   private val cachedBookmarkProvider = mockk<CachedBookmarkProvider>(relaxed = true)
   private val conditionalCache = mockk<ConditionalCache>(relaxed = true)
+  private val entityDetailsRepository = mockk<EntityDetailsRepository>(relaxed = true)
   private val mediaChannel = mockk<MediaChannel>(relaxed = true)
 
   private lateinit var provider: LissenMediaProvider
@@ -70,6 +75,7 @@ class LissenMediaProviderTest {
         cachedCoverProvider,
         cachedBookmarkProvider,
         conditionalCache,
+        entityDetailsRepository,
       )
   }
 
@@ -812,6 +818,55 @@ class LissenMediaProviderTest {
         val result = provider.fetchShelves("l1")
 
         assertEquals(listOf("a", "b"), (result as OperationResult.Success).data.map { it.id })
+      }
+  }
+
+  @Nested
+  inner class FetchSeriesDetails {
+    private val details = EntityDetails("Discworld", "Flat world")
+
+    @Test
+    fun `remembers what the server says and returns it`() =
+      runBlocking {
+        every { preferences.isForceCache() } returns false
+        coEvery { mediaChannel.fetchSeriesDetails("l1", "s1") } returns OperationResult.Success(details)
+
+        assertEquals(details, provider.fetchSeriesDetails("l1", "s1"))
+        coVerify { entityDetailsRepository.put(EntityKind.SERIES, "s1", details) }
+      }
+
+    @Test
+    fun `falls back to the remembered details when the server fails`() =
+      runBlocking {
+        every { preferences.isForceCache() } returns false
+        coEvery { mediaChannel.fetchSeriesDetails("l1", "s1") } returns OperationResult.Error(OperationError.NetworkError)
+        coEvery { entityDetailsRepository.get(EntityKind.SERIES, "s1") } returns details
+
+        assertEquals(details, provider.fetchSeriesDetails("l1", "s1"))
+      }
+
+    @Test
+    fun `offline uses only the remembered details`() =
+      runBlocking {
+        every { preferences.isForceCache() } returns true
+        coEvery { entityDetailsRepository.get(EntityKind.SERIES, "s1") } returns null
+
+        assertNull(provider.fetchSeriesDetails("l1", "s1"))
+        coVerify(exactly = 0) { mediaChannel.fetchSeriesDetails(any(), any()) }
+      }
+  }
+
+  @Nested
+  inner class FetchAuthorDetails {
+    @Test
+    fun `remembers what the server says about an author`() =
+      runBlocking {
+        val details = EntityDetails("Terry Pratchett", "Writer")
+        every { preferences.isForceCache() } returns false
+        coEvery { mediaChannel.fetchAuthorDetails("a1") } returns OperationResult.Success(details)
+
+        assertEquals(details, provider.fetchAuthorDetails("a1"))
+        coVerify { entityDetailsRepository.put(EntityKind.AUTHOR, "a1", details) }
       }
   }
 

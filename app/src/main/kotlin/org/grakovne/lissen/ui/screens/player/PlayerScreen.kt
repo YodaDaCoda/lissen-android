@@ -70,12 +70,15 @@ import org.grakovne.lissen.domain.DetailedItem
 import org.grakovne.lissen.domain.FinishedSuggestionSource
 import org.grakovne.lissen.domain.LibraryType
 import org.grakovne.lissen.domain.SeekTime
+import org.grakovne.lissen.domain.primaryAuthor
 import org.grakovne.lissen.playback.autoskip.AutoSkipConfiguration
 import org.grakovne.lissen.ui.adaptive.isWideLayout
 import org.grakovne.lissen.ui.components.AdaptiveHeadingText
 import org.grakovne.lissen.ui.components.BookCoverKey
 import org.grakovne.lissen.ui.icons.Search
 import org.grakovne.lissen.ui.navigation.AppNavigationService
+import org.grakovne.lissen.ui.navigation.showAuthorOrSearch
+import org.grakovne.lissen.ui.navigation.showSeriesOrSearch
 import org.grakovne.lissen.ui.screens.player.composable.BookCover
 import org.grakovne.lissen.ui.screens.player.composable.BookmarksComposable
 import org.grakovne.lissen.ui.screens.player.composable.FinishedBookSuggestionComposable
@@ -490,9 +493,20 @@ fun PlayerScreen(
         onSeeAll = {
           finishedSuggestionViewModel.dismiss()
           when (suggestion.source) {
-            FinishedSuggestionSource.SERIES -> navController.showLinkedSearch(book.seriesName())
-            FinishedSuggestionSource.AUTHOR -> navController.showLinkedSearch(book.primaryAuthorName())
-            FinishedSuggestionSource.LIBRARY -> navController.showLibrary()
+            FinishedSuggestionSource.SERIES -> {
+              book.series
+                .firstOrNull { it.name.isNotBlank() }
+                ?.let { navController.showSeriesOrSearch(book, it) }
+                ?: navController.showLinkedSearch(book.seriesName())
+            }
+
+            FinishedSuggestionSource.AUTHOR -> {
+              navController.showAuthorOrSearch(book, book.primaryAuthorName(), book.primaryAuthor())
+            }
+
+            FinishedSuggestionSource.LIBRARY -> {
+              navController.showLibrary()
+            }
           }
         },
         onCandidateClick = { candidate ->

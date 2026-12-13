@@ -10,16 +10,21 @@ import org.grakovne.lissen.channel.common.OperationResult
 import org.grakovne.lissen.common.LibraryGrouping
 import org.grakovne.lissen.common.LibraryOrderingConfiguration
 import org.grakovne.lissen.content.cache.persistent.LocalCacheRepository
+import org.grakovne.lissen.content.cache.persistent.api.EntityDetailsRepository
+import org.grakovne.lissen.content.cache.persistent.api.EntityKind
 import org.grakovne.lissen.content.cache.temporary.CachedBookmarkProvider
 import org.grakovne.lissen.content.cache.temporary.CachedCoverProvider
 import org.grakovne.lissen.content.ordering.ChapterOrdering
 import org.grakovne.lissen.domain.Book
 import org.grakovne.lissen.domain.Bookmark
 import org.grakovne.lissen.domain.DetailedItem
+import org.grakovne.lissen.domain.EntityDetails
+import org.grakovne.lissen.domain.FilterData
 import org.grakovne.lissen.domain.Library
 import org.grakovne.lissen.domain.LibraryEntry
 import org.grakovne.lissen.domain.LibraryType
 import org.grakovne.lissen.domain.MediaProgress
+import org.grakovne.lissen.domain.NamedId
 import org.grakovne.lissen.domain.OfflineSession
 import org.grakovne.lissen.domain.OfflineSessionSyncResult
 import org.grakovne.lissen.domain.PagedItems
@@ -29,6 +34,8 @@ import org.grakovne.lissen.domain.PlaybackSessionSource
 import org.grakovne.lissen.domain.RecentBook
 import org.grakovne.lissen.domain.Shelf
 import org.grakovne.lissen.domain.UserAccount
+import org.grakovne.lissen.domain.matchAuthor
+import org.grakovne.lissen.domain.matchSeries
 import org.grakovne.lissen.persistence.preferences.LibraryPreferences
 import org.grakovne.lissen.playback.service.calculateChapterIndex
 import timber.log.Timber
@@ -46,6 +53,7 @@ class LissenMediaProvider
     private val cachedCoverProvider: CachedCoverProvider,
     private val cachedBookmarkProvider: CachedBookmarkProvider,
     private val conditionalCache: ConditionalCache,
+    private val entityDetailsRepository: EntityDetailsRepository,
   ) {
     suspend fun dropBookmark(bookmark: Bookmark) {
       Timber.d("Dropping bookmark for ${bookmark.libraryItemId} at position=${bookmark.totalPosition.toInt()}s")
@@ -249,6 +257,49 @@ class LissenMediaProvider
         },
         remote = { provideChannelFor(libraryType).fetchSeriesItems(libraryId = libraryId, seriesId = seriesId) },
       )
+    }
+
+    suspend fun fetchSeriesDetails(
+      libraryId: String,
+      seriesId: String,
+    ): EntityDetails? =
+      rememberedDetails(EntityKind.SERIES, seriesId) {
+        providePreferredChannel().fetchSeriesDetails(libraryId = libraryId, seriesId = seriesId)
+      }
+
+    /** The library's series and author with the given row text, or null when offline, unknown or ambiguous. */
+    suspend fun resolveSeries(
+      libraryId: String,
+      label: String,
+    ): NamedId? = libraryFilters(libraryId)?.series?.matchSeries(label)
+
+    suspend fun resolveAuthor(
+      libraryId: String,
+      name: String,
+    ): NamedId? = libraryFilters(libraryId)?.authors?.matchAuthor(name)
+
+    private suspend fun libraryFilters(libraryId: String): FilterData? =
+      when (preferences.isForceCache()) {
+        true -> null
+        false -> (providePreferredChannel().fetchLibrary(libraryId) as? OperationResult.Success)?.data?.filters
+      }
+
+    suspend fun fetchAuthorDetails(authorId: String): EntityDetails? =
+      rememberedDetails(EntityKind.AUTHOR, authorId) { providePreferredChannel().fetchAuthorDetails(authorId) }
+
+    /** The server's details, remembered when fetched and used when the server cannot be reached. */
+    private suspend fun rememberedDetails(
+      kind: EntityKind,
+      id: String,
+      fetch: suspend () -> OperationResult<EntityDetails>,
+    ): EntityDetails? {
+      val remote =
+        when (preferences.isForceCache()) {
+          true -> null
+          false -> (fetch() as? OperationResult.Success)?.data?.also { entityDetailsRepository.put(kind, id, it) }
+        }
+
+      return remote ?: entityDetailsRepository.get(kind, id)
     }
 
     suspend fun fetchAuthorBooks(

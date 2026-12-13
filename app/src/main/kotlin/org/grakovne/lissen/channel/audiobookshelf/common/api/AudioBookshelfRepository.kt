@@ -15,9 +15,11 @@ import org.grakovne.lissen.channel.audiobookshelf.common.model.bookmark.Bookmark
 import org.grakovne.lissen.channel.audiobookshelf.common.model.bookmark.BookmarksItemResponse
 import org.grakovne.lissen.channel.audiobookshelf.common.model.bookmark.BookmarksResponse
 import org.grakovne.lissen.channel.audiobookshelf.common.model.connection.ConnectionInfoResponse
+import org.grakovne.lissen.channel.audiobookshelf.common.model.metadata.AuthorDetailsResponse
 import org.grakovne.lissen.channel.audiobookshelf.common.model.metadata.AuthorItemsResponse
 import org.grakovne.lissen.channel.audiobookshelf.common.model.metadata.LibrariesResponse
 import org.grakovne.lissen.channel.audiobookshelf.common.model.metadata.LibraryResponse
+import org.grakovne.lissen.channel.audiobookshelf.common.model.metadata.SeriesDetailsResponse
 import org.grakovne.lissen.channel.audiobookshelf.common.model.playback.LocalSessionSyncRequest
 import org.grakovne.lissen.channel.audiobookshelf.common.model.playback.LocalSessionSyncResponse
 import org.grakovne.lissen.channel.audiobookshelf.common.model.playback.PlaybackSessionResponse
@@ -60,6 +62,17 @@ class AudioBookshelfRepository
     suspend fun fetchLibraries(): OperationResult<LibrariesResponse> =
       audioBookShelfApiService
         .makeRequest { it.fetchLibraries() }
+
+    suspend fun fetchAuthorDetails(authorId: String): OperationResult<AuthorDetailsResponse> =
+      audioBookShelfApiService
+        .makeRequest { it.fetchAuthorDetails(authorId) }
+
+    suspend fun fetchSeriesDetails(
+      libraryId: String,
+      seriesId: String,
+    ): OperationResult<SeriesDetailsResponse> =
+      audioBookShelfApiService
+        .makeRequest { it.fetchSeriesDetails(libraryId, seriesId) }
 
     suspend fun fetchLibrary(libraryId: String): OperationResult<LibraryResponse> =
       audioBookShelfApiService

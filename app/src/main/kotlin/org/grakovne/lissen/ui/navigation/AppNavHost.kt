@@ -24,6 +24,8 @@ import org.grakovne.lissen.common.NetworkService
 import org.grakovne.lissen.persistence.preferences.OnboardingPreferences
 import org.grakovne.lissen.persistence.preferences.PlaybackPreferences
 import org.grakovne.lissen.persistence.preferences.SessionPreferences
+import org.grakovne.lissen.ui.screens.entity.AuthorScreen
+import org.grakovne.lissen.ui.screens.entity.SeriesScreen
 import org.grakovne.lissen.ui.screens.home.HomeScreen
 import org.grakovne.lissen.ui.screens.login.LoginScreen
 import org.grakovne.lissen.ui.screens.onboarding.OnboardingScreen
@@ -188,6 +190,54 @@ fun AppNavHost(
           bookSubtitle = bookSubtitle,
           playInstantly = startInstantly,
           chapterId = chapterId,
+        )
+      }
+
+      composable(
+        route = ROUTE_SERIES_PATTERN,
+        arguments =
+          listOf(
+            navArgument(ARG_LIBRARY_ID) { type = NavType.StringType },
+            navArgument(ARG_SERIES_ID) { type = NavType.StringType },
+            navArgument(ARG_ENTITY_NAME) {
+              type = NavType.StringType
+              nullable = true
+            },
+          ),
+      ) { navigationStack ->
+        val libraryId = navigationStack.arguments?.getString(ARG_LIBRARY_ID) ?: return@composable
+        val seriesId = navigationStack.arguments?.getString(ARG_SERIES_ID) ?: return@composable
+
+        SeriesScreen(
+          navController = navigationService,
+          imageLoader = imageLoader,
+          libraryId = libraryId,
+          seriesId = seriesId,
+          seriesName = navigationStack.arguments?.getString(ARG_ENTITY_NAME).orEmpty(),
+        )
+      }
+
+      composable(
+        route = ROUTE_AUTHOR_PATTERN,
+        arguments =
+          listOf(
+            navArgument(ARG_LIBRARY_ID) { type = NavType.StringType },
+            navArgument(ARG_AUTHOR_ID) { type = NavType.StringType },
+            navArgument(ARG_ENTITY_NAME) {
+              type = NavType.StringType
+              nullable = true
+            },
+          ),
+      ) { navigationStack ->
+        val libraryId = navigationStack.arguments?.getString(ARG_LIBRARY_ID) ?: return@composable
+        val authorId = navigationStack.arguments?.getString(ARG_AUTHOR_ID) ?: return@composable
+
+        AuthorScreen(
+          navController = navigationService,
+          imageLoader = imageLoader,
+          libraryId = libraryId,
+          authorId = authorId,
+          authorName = navigationStack.arguments?.getString(ARG_ENTITY_NAME).orEmpty(),
         )
       }
 

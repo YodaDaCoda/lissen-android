@@ -37,6 +37,7 @@ import org.grakovne.lissen.common.LibraryOrderingConfiguration
 import org.grakovne.lissen.common.supportsHideCompleted
 import org.grakovne.lissen.domain.Book
 import org.grakovne.lissen.domain.DetailedItem
+import org.grakovne.lissen.domain.EntityDetails
 import org.grakovne.lissen.domain.LibraryEntry
 import org.grakovne.lissen.domain.LibraryType
 import org.grakovne.lissen.domain.PagedItems
@@ -199,6 +200,19 @@ class LibraryAudiobookshelfChannel
             else -> fetchAllSeriesItems(libraryId, seriesId, page + 1, books)
           }
         }
+
+    override suspend fun fetchAuthorDetails(authorId: String): OperationResult<EntityDetails> =
+      dataRepository
+        .fetchAuthorDetails(authorId)
+        .map { EntityDetails(name = it.name, description = it.description?.takeIf { text -> text.isNotBlank() }) }
+
+    override suspend fun fetchSeriesDetails(
+      libraryId: String,
+      seriesId: String,
+    ): OperationResult<EntityDetails> =
+      dataRepository
+        .fetchSeriesDetails(libraryId, seriesId)
+        .map { EntityDetails(name = it.name, description = it.description?.takeIf { text -> text.isNotBlank() }) }
 
     override suspend fun fetchGenreBooks(
       libraryId: String,

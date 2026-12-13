@@ -6,9 +6,11 @@ import org.grakovne.lissen.channel.audiobookshelf.common.model.MediaProgressResp
 import org.grakovne.lissen.channel.audiobookshelf.common.model.bookmark.BookmarkRequest
 import org.grakovne.lissen.channel.audiobookshelf.common.model.bookmark.BookmarksItemResponse
 import org.grakovne.lissen.channel.audiobookshelf.common.model.connection.ConnectionInfoResponse
+import org.grakovne.lissen.channel.audiobookshelf.common.model.metadata.AuthorDetailsResponse
 import org.grakovne.lissen.channel.audiobookshelf.common.model.metadata.AuthorItemsResponse
 import org.grakovne.lissen.channel.audiobookshelf.common.model.metadata.LibrariesResponse
 import org.grakovne.lissen.channel.audiobookshelf.common.model.metadata.LibraryResponse
+import org.grakovne.lissen.channel.audiobookshelf.common.model.metadata.SeriesDetailsResponse
 import org.grakovne.lissen.channel.audiobookshelf.common.model.playback.LocalSessionSyncRequest
 import org.grakovne.lissen.channel.audiobookshelf.common.model.playback.LocalSessionSyncResponse
 import org.grakovne.lissen.channel.audiobookshelf.common.model.playback.PlaybackSessionResponse
@@ -54,6 +56,12 @@ interface AudiobookshelfApiClient {
     @Query("include") include: String = "filterdata",
     @Tag cacheable: Cacheable = Cacheable(),
   ): Response<LibraryResponse>
+
+  @GET("api/libraries/{libraryId}/series/{seriesId}")
+  suspend fun fetchSeriesDetails(
+    @Path("libraryId") libraryId: String,
+    @Path("seriesId") seriesId: String,
+  ): Response<SeriesDetailsResponse>
 
   @GET("api/libraries/{libraryId}/personalized")
   suspend fun fetchPersonalizedFeed(
@@ -162,6 +170,11 @@ interface AudiobookshelfApiClient {
     @Path("itemId") itemId: String,
     @Tag cacheable: Cacheable = Cacheable(),
   ): Response<PodcastResponse>
+
+  @GET("api/authors/{authorId}")
+  suspend fun fetchAuthorDetails(
+    @Path("authorId") authorId: String,
+  ): Response<AuthorDetailsResponse>
 
   @GET("api/authors/{authorId}?include=items")
   suspend fun fetchAuthorLibraryItems(
