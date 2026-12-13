@@ -4,6 +4,8 @@ import org.grakovne.lissen.channel.audiobookshelf.common.model.user.Personalized
 import org.grakovne.lissen.channel.audiobookshelf.common.model.user.PersonalizedFeedItemMetadataResponse
 import org.grakovne.lissen.channel.audiobookshelf.common.model.user.PersonalizedFeedItemResponse
 import org.grakovne.lissen.channel.audiobookshelf.common.model.user.PersonalizedFeedResponse
+import org.grakovne.lissen.domain.ShelfAuthor
+import org.grakovne.lissen.domain.ShelfSeries
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -174,8 +176,7 @@ class RecentListeningResponseConverterTest {
     val response =
       listOf(
         feed("LabelEmpty", emptyList()).copy(type = "book"),
-        feed("LabelRecentSeries", listOf(feedItem("1", hasMedia = false))).copy(type = "series"),
-        feed("LabelNewestAuthors", listOf(feedItem("2", hasMedia = false))).copy(type = "authors"),
+        feed("LabelUnknownKind", listOf(feedItem("2", hasMedia = false))).copy(type = "something-new"),
         feed("LabelNoMedia", listOf(feedItem("3", hasMedia = false))).copy(type = "book"),
         feed("LabelRecentlyAdded", listOf(feedItem("4"))).copy(type = "book"),
       )
@@ -194,5 +195,40 @@ class RecentListeningResponseConverterTest {
 
     assertEquals(50, books[0].listenedPercentage)
     assertNull(books[1].listenedPercentage)
+  }
+
+  @Test
+  fun `series shelves keep the series with a cover and a book count`() {
+    val series =
+      feedItem("s1", hasMedia = false).copy(
+        name = "Discworld",
+        books = listOf(feedItem("b1"), feedItem("b2"), feedItem("b3")),
+      )
+    val response = listOf(feed("LabelRecentSeries", listOf(series)).copy(id = "recent-series", label = "Recent Series", type = "series"))
+
+    val shelf = converter.shelves(response, emptyMap()).single()
+
+    assertEquals("Recent Series", shelf.label)
+    assertTrue(shelf.books.isEmpty())
+    assertEquals(ShelfSeries("s1", "lib-1", "Discworld", "b1", 3), shelf.series.single())
+  }
+
+  @Test
+  fun `series without a name are dropped`() {
+    val response = listOf(feed("LabelRecentSeries", listOf(feedItem("s1", hasMedia = false))).copy(type = "series"))
+
+    assertTrue(converter.shelves(response, emptyMap()).isEmpty())
+  }
+
+  @Test
+  fun `author shelves keep the author with a book count`() {
+    val author = feedItem("a1", hasMedia = false).copy(name = "Terry Pratchett", numBooks = 41)
+    val response =
+      listOf(feed("LabelNewestAuthors", listOf(author)).copy(id = "newest-authors", label = "Newest Authors", type = "authors"))
+
+    val shelf = converter.shelves(response, emptyMap()).single()
+
+    assertEquals("Newest Authors", shelf.label)
+    assertEquals(ShelfAuthor("a1", "lib-1", "Terry Pratchett", 41), shelf.authors.single())
   }
 }

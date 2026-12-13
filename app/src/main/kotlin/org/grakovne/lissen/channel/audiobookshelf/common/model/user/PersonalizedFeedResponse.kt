@@ -19,6 +19,9 @@ data class PersonalizedFeedItemResponse(
   val id: String,
   val libraryId: String,
   val media: PersonalizedFeedItemMediaResponse?,
+  val name: String? = null,
+  val books: List<PersonalizedFeedItemResponse>? = null,
+  val numBooks: Int? = null,
 )
 
 @Keep

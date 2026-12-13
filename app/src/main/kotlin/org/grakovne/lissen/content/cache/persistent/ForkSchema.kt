@@ -44,6 +44,20 @@ object ForkSchema {
           """.trimIndent(),
         )
       },
+      // what the server said about a series or an author, kept so their screens can show it offline
+      { db ->
+        db.execSQL(
+          """
+          CREATE TABLE IF NOT EXISTS entity_details (
+              kind TEXT NOT NULL,
+              entityId TEXT NOT NULL,
+              name TEXT NOT NULL,
+              description TEXT,
+              PRIMARY KEY (kind, entityId)
+          )
+          """.trimIndent(),
+        )
+      },
     )
 
   /** Registered on the cache database builder. */

@@ -103,6 +103,7 @@ import org.grakovne.lissen.ui.navigation.AppNavigationService
 import org.grakovne.lissen.ui.screens.common.RequestLocalNetworkPermission
 import org.grakovne.lissen.ui.screens.common.RequestNotificationPermissions
 import org.grakovne.lissen.ui.screens.library.composables.AuthorComposable
+import org.grakovne.lissen.ui.screens.library.composables.AuthorShelfComposable
 import org.grakovne.lissen.ui.screens.library.composables.BookComposable
 import org.grakovne.lissen.ui.screens.library.composables.DefaultActionComposable
 import org.grakovne.lissen.ui.screens.library.composables.GenreComposable
@@ -112,6 +113,7 @@ import org.grakovne.lissen.ui.screens.library.composables.NarratorComposable
 import org.grakovne.lissen.ui.screens.library.composables.PlaylistComposable
 import org.grakovne.lissen.ui.screens.library.composables.RecentBooksComposable
 import org.grakovne.lissen.ui.screens.library.composables.SeriesComposable
+import org.grakovne.lissen.ui.screens.library.composables.SeriesShelfComposable
 import org.grakovne.lissen.ui.screens.library.composables.fallback.LibraryFallbackComposable
 import org.grakovne.lissen.ui.screens.library.composables.placeholder.LibraryPlaceholderComposable
 import org.grakovne.lissen.ui.screens.library.composables.placeholder.RecentBooksPlaceholderComposable
@@ -522,12 +524,26 @@ fun HomeScreen(
                           modifier = Modifier.padding(bottom = 8.dp).semantics { heading() },
                         )
 
-                        RecentBooksComposable(
-                          navController = navController,
-                          recentBooks = shelf.books,
-                          imageLoader = imageLoader,
-                          libraryViewModel = libraryViewModel,
-                        )
+                        if (shelf.series.isNotEmpty()) {
+                          SeriesShelfComposable(
+                            series = shelf.series,
+                            imageLoader = imageLoader,
+                            navController = navController,
+                          )
+                        } else if (shelf.authors.isNotEmpty()) {
+                          AuthorShelfComposable(
+                            authors = shelf.authors,
+                            imageLoader = imageLoader,
+                            navController = navController,
+                          )
+                        } else {
+                          RecentBooksComposable(
+                            navController = navController,
+                            recentBooks = shelf.books,
+                            imageLoader = imageLoader,
+                            libraryViewModel = libraryViewModel,
+                          )
+                        }
                       }
                     }
                   }

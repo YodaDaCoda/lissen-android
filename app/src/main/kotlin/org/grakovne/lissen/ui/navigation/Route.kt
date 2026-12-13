@@ -7,6 +7,8 @@ const val ROUTE_PLAYER = "player_screen"
 const val ROUTE_SETTINGS = "settings_screen"
 const val ROUTE_LOGIN = "login_screen"
 const val ROUTE_ONBOARDING = "onboarding_screen"
+const val ROUTE_SERIES = "series_screen"
+const val ROUTE_AUTHOR = "author_screen"
 
 const val ROUTE_SETTINGS_CACHED_ITEMS = "$ROUTE_SETTINGS/cached_items"
 const val ROUTE_SETTINGS_AUTO_CACHE = "$ROUTE_SETTINGS/auto_cache"
@@ -28,6 +30,10 @@ const val ARG_BOOK_TITLE = "bookTitle"
 const val ARG_BOOK_SUBTITLE = "bookSubtitle"
 const val ARG_START_INSTANTLY = "startInstantly"
 const val ARG_CHAPTER_ID = "chapterId"
+const val ARG_LIBRARY_ID = "libraryId"
+const val ARG_SERIES_ID = "seriesId"
+const val ARG_AUTHOR_ID = "authorId"
+const val ARG_ENTITY_NAME = "name"
 
 const val ROUTE_LIBRARY_PATTERN =
   "$ROUTE_LIBRARY?$ARG_LINKED_SEARCH_TOKEN={$ARG_LINKED_SEARCH_TOKEN}"
@@ -38,6 +44,24 @@ const val ROUTE_PLAYER_PATTERN =
     "&$ARG_BOOK_SUBTITLE={$ARG_BOOK_SUBTITLE}" +
     "&$ARG_START_INSTANTLY={$ARG_START_INSTANTLY}" +
     "&$ARG_CHAPTER_ID={$ARG_CHAPTER_ID}"
+
+const val ROUTE_SERIES_PATTERN =
+  "$ROUTE_SERIES/{$ARG_LIBRARY_ID}/{$ARG_SERIES_ID}?$ARG_ENTITY_NAME={$ARG_ENTITY_NAME}"
+
+const val ROUTE_AUTHOR_PATTERN =
+  "$ROUTE_AUTHOR/{$ARG_LIBRARY_ID}/{$ARG_AUTHOR_ID}?$ARG_ENTITY_NAME={$ARG_ENTITY_NAME}"
+
+fun authorRoute(
+  libraryId: String,
+  authorId: String,
+  name: String,
+): String = "$ROUTE_AUTHOR/${Uri.encode(libraryId)}/${Uri.encode(authorId)}?$ARG_ENTITY_NAME=${Uri.encode(name)}"
+
+fun seriesRoute(
+  libraryId: String,
+  seriesId: String,
+  name: String,
+): String = "$ROUTE_SERIES/${Uri.encode(libraryId)}/${Uri.encode(seriesId)}?$ARG_ENTITY_NAME=${Uri.encode(name)}"
 
 fun libraryRoute(linkedSearchToken: String? = null): String =
   when (linkedSearchToken) {

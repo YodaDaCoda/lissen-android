@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.ImageLoader
 import coil3.request.ImageRequest
 import org.grakovne.lissen.R
@@ -36,6 +37,7 @@ import org.grakovne.lissen.domain.Book
 import org.grakovne.lissen.ui.components.AsyncShimmeringImage
 import org.grakovne.lissen.ui.components.BookCoverKey
 import org.grakovne.lissen.ui.navigation.AppNavigationService
+import org.grakovne.lissen.viewmodel.EntityLinkViewModel
 
 val LibraryItemCoverSize = 64.dp
 
@@ -54,7 +56,7 @@ fun BookComposable(
     imageLoader = imageLoader,
     onClick = { navController.showPlayer(book.id, book.title, book.subtitle) },
     leading = leading,
-    metadata = { BookMetadataComposable(book, grouping) },
+    metadata = { BookMetadataComposable(book, navController, grouping) },
   )
 }
 
@@ -134,7 +136,9 @@ fun LibraryItemRowComposable(
 @Composable
 fun BookMetadataComposable(
   book: Book,
+  navController: AppNavigationService,
   grouping: LibraryGrouping = LibraryGrouping.NONE,
+  linkViewModel: EntityLinkViewModel = hiltViewModel(),
 ) {
   val series = book.series?.takeIf { it.isNotBlank() && grouping != LibraryGrouping.SERIES }
   val author = book.author?.takeIf { it.isNotBlank() && grouping != LibraryGrouping.AUTHOR }
@@ -152,6 +156,7 @@ fun BookMetadataComposable(
         ),
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.clickable { linkViewModel.openAuthor(it, navController) },
     )
   }
 
@@ -164,6 +169,7 @@ fun BookMetadataComposable(
         ),
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.clickable { linkViewModel.openSeries(it, navController) },
     )
   }
 }

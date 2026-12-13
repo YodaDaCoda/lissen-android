@@ -41,6 +41,18 @@ class AppNavigationService(
     }
   }
 
+  fun showSeries(
+    libraryId: String,
+    seriesId: String,
+    name: String,
+  ) = host.navigate(seriesRoute(libraryId, seriesId, name)) { launchSingleTop = true }
+
+  fun showAuthor(
+    libraryId: String,
+    authorId: String,
+    name: String,
+  ) = host.navigate(authorRoute(libraryId, authorId, name)) { launchSingleTop = true }
+
   fun showSettings() = host.navigate(ROUTE_SETTINGS)
 
   fun showCustomHeadersSettings() = host.navigate(ROUTE_SETTINGS_CUSTOM_HEADERS)

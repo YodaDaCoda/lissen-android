@@ -46,6 +46,8 @@ import org.grakovne.lissen.domain.LibraryType
 import org.grakovne.lissen.ui.components.LissenModalBottomSheet
 import org.grakovne.lissen.ui.extensions.formatTime
 import org.grakovne.lissen.ui.navigation.AppNavigationService
+import org.grakovne.lissen.ui.navigation.showAuthorOrSearch
+import org.grakovne.lissen.ui.navigation.showSeriesOrSearch
 import org.grakovne.lissen.ui.screens.player.InfoRow
 import org.grakovne.lissen.viewmodel.PlayerViewModel
 
@@ -127,7 +129,7 @@ fun MediaDetailComposable(
                   indication = null,
                 ) {
                   onDismissRequest()
-                  navController.showLinkedSearch(series.name)
+                  playingBook?.let { navController.showSeriesOrSearch(it, series) } ?: navController.showLinkedSearch(series.name)
                 },
           )
         }
@@ -142,7 +144,7 @@ fun MediaDetailComposable(
               textValue = it,
               onClick = {
                 onDismissRequest()
-                navController.showLinkedSearch(it)
+                playingBook?.let { book -> navController.showAuthorOrSearch(book, it) } ?: navController.showLinkedSearch(it)
               },
               testTag = "linkedSearchAuthor",
             )

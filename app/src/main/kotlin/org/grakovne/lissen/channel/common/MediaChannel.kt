@@ -9,6 +9,7 @@ import org.grakovne.lissen.domain.Book
 import org.grakovne.lissen.domain.Bookmark
 import org.grakovne.lissen.domain.CreateBookmarkRequest
 import org.grakovne.lissen.domain.DetailedItem
+import org.grakovne.lissen.domain.EntityDetails
 import org.grakovne.lissen.domain.Library
 import org.grakovne.lissen.domain.LibraryEntry
 import org.grakovne.lissen.domain.LibraryType
@@ -80,6 +81,13 @@ interface MediaChannel {
     libraryId: String,
     seriesId: String,
   ): OperationResult<List<Book>> = OperationResult.Success(emptyList())
+
+  suspend fun fetchSeriesDetails(
+    libraryId: String,
+    seriesId: String,
+  ): OperationResult<EntityDetails> = OperationResult.Error(OperationError.NotFoundError)
+
+  suspend fun fetchAuthorDetails(authorId: String): OperationResult<EntityDetails> = OperationResult.Error(OperationError.NotFoundError)
 
   suspend fun fetchAuthorBooks(
     libraryId: String,
