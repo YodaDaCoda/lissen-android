@@ -24,7 +24,7 @@ import org.grakovne.lissen.common.sortedBySeriesPosition
 import org.grakovne.lissen.content.LissenMediaProvider
 import org.grakovne.lissen.domain.Book
 import org.grakovne.lissen.domain.LibraryEntry
-import org.grakovne.lissen.domain.RecentBook
+import org.grakovne.lissen.domain.Shelf
 import org.grakovne.lissen.persistence.preferences.LibraryPreferences
 import org.grakovne.lissen.persistence.preferences.SessionPreferences
 import org.grakovne.lissen.ui.screens.library.paging.LibraryDefaultPagingSource
@@ -41,8 +41,8 @@ class LibraryViewModel
     private val preferences: LibraryPreferences,
     private val session: SessionPreferences,
   ) : ViewModel() {
-    private val _recentBooks = MutableStateFlow<List<RecentBook>>(emptyList())
-    val recentBooks: StateFlow<List<RecentBook>> = _recentBooks.asStateFlow()
+    private val _shelves = MutableStateFlow<List<Shelf>>(emptyList())
+    val shelves: StateFlow<List<Shelf>> = _shelves.asStateFlow()
 
     private val _recentBookUpdating = MutableStateFlow(false)
     val recentBookUpdating: StateFlow<Boolean> = _recentBookUpdating.asStateFlow()
@@ -225,9 +225,9 @@ class LibraryViewModel
         val preferredLibrary = preferences.getPreferredLibrary()?.id ?: return
 
         mediaChannel
-          .fetchRecentListenedBooks(preferredLibrary)
+          .fetchShelves(preferredLibrary)
           .fold(
-            onSuccess = { _recentBooks.value = it },
+            onSuccess = { _shelves.value = it },
             onFailure = { },
           )
       } finally {

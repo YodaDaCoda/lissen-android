@@ -27,6 +27,7 @@ import org.grakovne.lissen.domain.PlaybackProgress
 import org.grakovne.lissen.domain.PlaybackSession
 import org.grakovne.lissen.domain.PlaybackSessionSource
 import org.grakovne.lissen.domain.RecentBook
+import org.grakovne.lissen.domain.Shelf
 import org.grakovne.lissen.domain.UserAccount
 import org.grakovne.lissen.persistence.preferences.LibraryPreferences
 import org.grakovne.lissen.playback.service.calculateChapterIndex
@@ -348,6 +349,23 @@ class LissenMediaProvider
       )
     }
 
+    suspend fun fetchShelves(libraryId: String): OperationResult<List<Shelf>> {
+      Timber.d("Fetching shelves: libraryId=$libraryId")
+
+      return cacheOrChannel(
+        local = {
+          localCacheRepository
+            .fetchRecentListenedBooks(libraryId)
+            .map { books -> listOf(Shelf(id = CONTINUE_LISTENING_SHELF, label = null, books = books)) }
+        },
+        remote = {
+          providePreferredChannel()
+            .fetchShelves(libraryId)
+            .map { shelves -> shelves.map { it.copy(books = mergeLocalRecentProgress(libraryId, it.books)) } }
+        },
+      )
+    }
+
     suspend fun fetchBook(
       bookId: String,
       libraryType: LibraryType? = null,
@@ -583,5 +601,6 @@ class LissenMediaProvider
 
     private companion object {
       private const val FALLBACK_PROGRESS_TIMESTAMP = 946728000000L
+      private const val CONTINUE_LISTENING_SHELF = "continue-listening"
     }
   }

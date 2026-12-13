@@ -37,6 +37,7 @@ import org.grakovne.lissen.domain.PlaybackSession
 import org.grakovne.lissen.domain.PlaybackSessionSource
 import org.grakovne.lissen.domain.PlayingChapter
 import org.grakovne.lissen.domain.RecentBook
+import org.grakovne.lissen.domain.Shelf
 import org.grakovne.lissen.domain.UserAccount
 import org.grakovne.lissen.persistence.preferences.LibraryPreferences
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -780,6 +781,37 @@ class LissenMediaProviderTest {
 
         assertInstanceOf(OperationResult.Success::class.java, result)
         coVerify { mediaChannel.fetchRecentListenedBooks("l1") }
+      }
+  }
+
+  @Nested
+  inner class FetchShelves {
+    @Test
+    fun `offline shows only the continue listening shelf from the local cache`() =
+      runBlocking {
+        val books = listOf(recentBook("book-1"))
+        every { preferences.isForceCache() } returns true
+        coEvery { localCacheRepository.fetchRecentListenedBooks("l1") } returns OperationResult.Success(books)
+
+        val result = provider.fetchShelves("l1")
+
+        val shelves = (result as OperationResult.Success).data
+        assertEquals(listOf("continue-listening"), shelves.map { it.id })
+        assertEquals(books, shelves.single().books)
+        coVerify(exactly = 0) { mediaChannel.fetchShelves(any()) }
+      }
+
+    @Test
+    fun `online returns every shelf the channel provides`() =
+      runBlocking {
+        val shelves = listOf(Shelf("a", "A", listOf(recentBook("1"))), Shelf("b", "B", listOf(recentBook("2"))))
+        every { preferences.isForceCache() } returns false
+        coEvery { mediaChannel.fetchShelves("l1") } returns OperationResult.Success(shelves)
+        coEvery { localCacheRepository.fetchRecentListenedBooks("l1") } returns OperationResult.Success(emptyList())
+
+        val result = provider.fetchShelves("l1")
+
+        assertEquals(listOf("a", "b"), (result as OperationResult.Success).data.map { it.id })
       }
   }
 

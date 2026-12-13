@@ -35,7 +35,7 @@ fun RecentBooksComposable(
           title = book.title,
           subtitle = book.subtitle,
           author = book.author,
-          progress = calculateProgress(book).takeIf { showProgress },
+          progress = calculateProgress(book).takeIf { showProgress && book.listenedPercentage != null },
         )
       },
     imageLoader = imageLoader,

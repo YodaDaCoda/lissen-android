@@ -18,6 +18,7 @@ import org.grakovne.lissen.domain.PagedItems
 import org.grakovne.lissen.domain.PlaybackProgress
 import org.grakovne.lissen.domain.PlaybackSession
 import org.grakovne.lissen.domain.RecentBook
+import org.grakovne.lissen.domain.Shelf
 import org.grakovne.lissen.domain.asLibraryEntries
 import java.io.File
 
@@ -117,6 +118,8 @@ interface MediaChannel {
   suspend fun fetchConnectionInfo(): OperationResult<ConnectionInfo>
 
   suspend fun fetchRecentListenedBooks(libraryId: String): OperationResult<List<RecentBook>>
+
+  suspend fun fetchShelves(libraryId: String): OperationResult<List<Shelf>> = OperationResult.Success(emptyList())
 
   suspend fun fetchBook(bookId: String): OperationResult<DetailedItem>
 
