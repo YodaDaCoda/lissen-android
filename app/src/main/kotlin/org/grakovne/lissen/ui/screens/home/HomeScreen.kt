@@ -34,6 +34,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.icons.Icons
@@ -95,7 +96,7 @@ import org.grakovne.lissen.common.NetworkService
 import org.grakovne.lissen.common.withHaptic
 import org.grakovne.lissen.domain.LibraryEntry
 import org.grakovne.lissen.domain.LibraryType
-import org.grakovne.lissen.domain.RecentBook
+import org.grakovne.lissen.domain.Shelf
 import org.grakovne.lissen.ui.components.withScrollbar
 import org.grakovne.lissen.ui.extensions.withMinimumTime
 import org.grakovne.lissen.ui.navigation.AppNavigationService
@@ -137,7 +138,7 @@ fun HomeScreen(
   val coroutineScope = rememberCoroutineScope()
 
   val activity = LocalActivity.current
-  val recentBooks: List<RecentBook> by libraryViewModel.recentBooks.collectAsState()
+  val shelves: List<Shelf> by libraryViewModel.shelves.collectAsState()
 
   var currentLibraryId by rememberSaveable { mutableStateOf("") }
   var localCacheUpdatedAt by rememberSaveable { mutableStateOf(0L) }
@@ -259,7 +260,7 @@ fun HomeScreen(
 
   fun isRecentVisible(): Boolean {
     val fetchAvailable = networkService.isNetworkAvailable() || cachingModelView.localCacheUsing()
-    val hasContent = recentBooks.isEmpty().not()
+    val hasContent = shelves.isEmpty().not()
 
     return searchRequested.not() && hasContent && fetchAvailable
   }
@@ -505,30 +506,34 @@ fun HomeScreen(
                 modifier = Modifier.testTag("dashboardList").fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 16.dp),
               ) {
-                item(key = "recent_books") {
-                  when {
-                    isDashboardPlaceholderRequired -> {
+                when {
+                  isDashboardPlaceholderRequired -> {
+                    item(key = "shelves_placeholder") {
                       RecentBooksPlaceholderComposable(libraryViewModel = libraryViewModel)
                     }
+                  }
 
-                    recentVisible -> {
-                      Column {
+                  recentVisible -> {
+                    items(items = shelves, key = { "shelf_${it.id}" }) { shelf ->
+                      Column(modifier = Modifier.padding(bottom = RECENT_SECTION_SPACING)) {
                         Text(
-                          text = stringResource(R.string.library_screen_continue_listening_title),
+                          text = shelf.label ?: stringResource(R.string.library_screen_continue_listening_title),
                           style = titleTextStyle,
                           modifier = Modifier.padding(bottom = 8.dp).semantics { heading() },
                         )
 
                         RecentBooksComposable(
                           navController = navController,
-                          recentBooks = recentBooks,
+                          recentBooks = shelf.books,
                           imageLoader = imageLoader,
                           libraryViewModel = libraryViewModel,
                         )
                       }
                     }
+                  }
 
-                    else -> {
+                  else -> {
+                    item(key = "shelves_empty") {
                       Text(
                         text = stringResource(R.string.dashboard_empty_message),
                         style = MaterialTheme.typography.bodyLarge,

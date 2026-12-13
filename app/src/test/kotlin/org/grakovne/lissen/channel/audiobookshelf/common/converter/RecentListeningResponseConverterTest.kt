@@ -149,4 +149,50 @@ class RecentListeningResponseConverterTest {
     assertEquals("Author A", book.author)
     assertEquals("Sub", book.subtitle)
   }
+
+  @Test
+  fun `shelves keeps every book shelf in server order with its own label`() {
+    val response =
+      listOf(
+        feed(continueLabel, listOf(feedItem("1"))).copy(id = "continue-listening", label = "Continue Listening", type = "book"),
+        feed(
+          "LabelRecentlyAdded",
+          listOf(feedItem("2"), feedItem("3")),
+        ).copy(id = "recently-added", label = "Recently Added", type = "book"),
+        feed("LabelNewestEpisodes", listOf(feedItem("4"))).copy(id = "newest-episodes", label = "Newest Episodes", type = "episode"),
+      )
+
+    val result = converter.shelves(response, emptyMap())
+
+    assertEquals(listOf("continue-listening", "recently-added", "newest-episodes"), result.map { it.id })
+    assertEquals(listOf("Continue Listening", "Recently Added", "Newest Episodes"), result.map { it.label })
+    assertEquals(listOf("2", "3"), result[1].books.map { it.id })
+  }
+
+  @Test
+  fun `shelves drops empty shelves and shelves that are not made of library items`() {
+    val response =
+      listOf(
+        feed("LabelEmpty", emptyList()).copy(type = "book"),
+        feed("LabelRecentSeries", listOf(feedItem("1", hasMedia = false))).copy(type = "series"),
+        feed("LabelNewestAuthors", listOf(feedItem("2", hasMedia = false))).copy(type = "authors"),
+        feed("LabelNoMedia", listOf(feedItem("3", hasMedia = false))).copy(type = "book"),
+        feed("LabelRecentlyAdded", listOf(feedItem("4"))).copy(type = "book"),
+      )
+
+    val shelves = converter.shelves(response, emptyMap())
+
+    assertEquals(1, shelves.size)
+    assertEquals(listOf("4"), shelves.single().books.map { it.id })
+  }
+
+  @Test
+  fun `shelves carry the listening progress of any book in them`() {
+    val response = listOf(feed("LabelRecentlyAdded", listOf(feedItem("1"), feedItem("2"))).copy(type = "book"))
+
+    val books = converter.shelves(response, mapOf("1" to (100L to 0.5))).single().books
+
+    assertEquals(50, books[0].listenedPercentage)
+    assertNull(books[1].listenedPercentage)
+  }
 }

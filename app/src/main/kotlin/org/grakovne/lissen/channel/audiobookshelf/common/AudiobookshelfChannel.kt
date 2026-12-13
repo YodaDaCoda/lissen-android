@@ -36,6 +36,7 @@ import org.grakovne.lissen.domain.OfflineSessionSyncResult
 import org.grakovne.lissen.domain.PagedItems
 import org.grakovne.lissen.domain.PlaybackProgress
 import org.grakovne.lissen.domain.RecentBook
+import org.grakovne.lissen.domain.Shelf
 import org.grakovne.lissen.persistence.preferences.LibraryPreferences
 import java.io.File
 
@@ -144,25 +145,35 @@ abstract class AudiobookshelfChannel(
       ?: OperationResult.Error(OperationError.InternalError)
 
   override suspend fun fetchRecentListenedBooks(libraryId: String): OperationResult<List<RecentBook>> {
-    val progress: Map<String, Pair<Long, Double>> =
-      dataRepository
-        .fetchUserInfoResponse()
-        .fold(
-          onSuccess = {
-            it
-              .mediaProgress
-              ?.groupBy { item -> item.libraryItemId }
-              ?.map { (item, value) -> item to value.maxBy { progress -> progress.lastUpdate } }
-              ?.associate { (item, progress) -> item to (progress.lastUpdate to progress.progress) }
-              ?: emptyMap()
-          },
-          onFailure = { emptyMap() },
-        )
+    val progress = fetchProgressByItem()
 
     return dataRepository
       .fetchPersonalizedFeed(libraryId)
       .map { recentBookResponseConverter.apply(it, progress) }
   }
+
+  override suspend fun fetchShelves(libraryId: String): OperationResult<List<Shelf>> {
+    val progress = fetchProgressByItem()
+
+    return dataRepository
+      .fetchPersonalizedFeed(libraryId)
+      .map { recentBookResponseConverter.shelves(it, progress) }
+  }
+
+  private suspend fun fetchProgressByItem(): Map<String, Pair<Long, Double>> =
+    dataRepository
+      .fetchUserInfoResponse()
+      .fold(
+        onSuccess = {
+          it
+            .mediaProgress
+            ?.groupBy { item -> item.libraryItemId }
+            ?.map { (item, value) -> item to value.maxBy { progress -> progress.lastUpdate } }
+            ?.associate { (item, progress) -> item to (progress.lastUpdate to progress.progress) }
+            ?: emptyMap()
+        },
+        onFailure = { emptyMap() },
+      )
 
   override suspend fun fetchBookmarks(libraryItemId: String): OperationResult<List<Bookmark>> =
     dataRepository

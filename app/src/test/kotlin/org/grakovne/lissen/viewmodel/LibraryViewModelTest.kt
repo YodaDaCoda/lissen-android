@@ -25,6 +25,7 @@ import org.grakovne.lissen.domain.LibraryEntry
 import org.grakovne.lissen.domain.LibraryType
 import org.grakovne.lissen.domain.PlaylistItem
 import org.grakovne.lissen.domain.RecentBook
+import org.grakovne.lissen.domain.Shelf
 import org.grakovne.lissen.persistence.preferences.LibraryPreferences
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -137,7 +138,7 @@ class LibraryViewModelTest {
       }
 
     @Test
-    fun `fetchRecentListening updates recentBooks on success`() =
+    fun `fetchRecentListening updates shelves on success`() =
       runTest {
         val library = Library(id = "lib-1", title = "Books", type = LibraryType.LIBRARY)
         every { preferences.getPreferredLibrary() } returns library
@@ -153,12 +154,13 @@ class LibraryViewModelTest {
               listenedLastUpdate = null,
             ),
           )
-        coEvery { mediaChannel.fetchRecentListenedBooks("lib-1") } returns
-          OperationResult.Success(books)
+        val shelves = listOf(Shelf(id = "continue-listening", label = "Continue Listening", books = books))
+        coEvery { mediaChannel.fetchShelves("lib-1") } returns
+          OperationResult.Success(shelves)
 
         viewModel.fetchRecentListening()
 
-        assertEquals(books, viewModel.recentBooks.value)
+        assertEquals(shelves, viewModel.shelves.value)
         assertFalse(viewModel.recentBookUpdating.value == true)
       }
 
@@ -167,7 +169,7 @@ class LibraryViewModelTest {
       runTest {
         val library = Library(id = "lib-1", title = "Books", type = LibraryType.LIBRARY)
         every { preferences.getPreferredLibrary() } returns library
-        coEvery { mediaChannel.fetchRecentListenedBooks("lib-1") } returns
+        coEvery { mediaChannel.fetchShelves("lib-1") } returns
           OperationResult.Error(OperationError.NetworkError)
 
         viewModel.fetchRecentListening()
@@ -180,8 +182,8 @@ class LibraryViewModelTest {
       runTest {
         val library = Library(id = "lib-2", title = "Books", type = LibraryType.LIBRARY)
         every { preferences.getPreferredLibrary() } returns library
-        val response = CompletableDeferred<OperationResult<List<RecentBook>>>()
-        coEvery { mediaChannel.fetchRecentListenedBooks("lib-2") } coAnswers { response.await() }
+        val response = CompletableDeferred<OperationResult<List<Shelf>>>()
+        coEvery { mediaChannel.fetchShelves("lib-2") } coAnswers { response.await() }
 
         val request = async { viewModel.fetchRecentListening() }
         runCurrent()
@@ -200,7 +202,7 @@ class LibraryViewModelTest {
       runTest {
         val library = Library(id = "lib-2", title = "Books", type = LibraryType.LIBRARY)
         every { preferences.getPreferredLibrary() } returns library
-        coEvery { mediaChannel.fetchRecentListenedBooks("lib-2") } coAnswers { awaitCancellation() }
+        coEvery { mediaChannel.fetchShelves("lib-2") } coAnswers { awaitCancellation() }
 
         val request = launch { viewModel.fetchRecentListening() }
         runCurrent()

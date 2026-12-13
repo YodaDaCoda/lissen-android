@@ -8,6 +8,8 @@ import com.squareup.moshi.JsonClass
 data class PersonalizedFeedResponse(
   val id: String,
   val labelStringKey: String,
+  val label: String? = null,
+  val type: String? = null,
   val entities: List<PersonalizedFeedItemResponse>,
 )
 
