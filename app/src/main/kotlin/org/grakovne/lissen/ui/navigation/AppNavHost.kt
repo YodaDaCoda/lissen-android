@@ -24,7 +24,7 @@ import org.grakovne.lissen.common.NetworkService
 import org.grakovne.lissen.persistence.preferences.OnboardingPreferences
 import org.grakovne.lissen.persistence.preferences.PlaybackPreferences
 import org.grakovne.lissen.persistence.preferences.SessionPreferences
-import org.grakovne.lissen.ui.screens.library.LibraryScreen
+import org.grakovne.lissen.ui.screens.home.HomeScreen
 import org.grakovne.lissen.ui.screens.login.LoginScreen
 import org.grakovne.lissen.ui.screens.onboarding.OnboardingScreen
 import org.grakovne.lissen.ui.screens.onboarding.isOnboardingRequired
@@ -143,7 +143,7 @@ fun AppNavHost(
 
         val linkedSearchToken = backStackEntry.arguments?.getString(ARG_LINKED_SEARCH_TOKEN)
 
-        LibraryScreen(
+        HomeScreen(
           navController = navigationService,
           imageLoader = imageLoader,
           networkService = networkService,

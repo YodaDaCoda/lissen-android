@@ -78,6 +78,7 @@ internal fun ComposeTestRule.loginToLibrary(scrollToButton: Boolean = false) {
       matcher = hasTestTag("libraryScreen"),
       timeoutMillis = TIMEOUT_MS,
     )
+    onNodeWithTag("libraryTab").performClick()
     return
   }
 
@@ -95,6 +96,7 @@ internal fun ComposeTestRule.loginToLibrary(scrollToButton: Boolean = false) {
     matcher = hasTestTag("libraryScreen"),
     timeoutMillis = TIMEOUT_MS,
   )
+  onNodeWithTag("libraryTab").performClick()
   waitUntilBookItemsExist()
 
   E2ESession.capture()

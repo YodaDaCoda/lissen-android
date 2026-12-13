@@ -1,4 +1,4 @@
-package org.grakovne.lissen.ui.screens.library.composables
+package org.grakovne.lissen.ui.screens.home
 
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
@@ -7,15 +7,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.automirrored.outlined.PlaylistPlay
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.MicNone
 import androidx.compose.material.icons.outlined.Person
@@ -24,9 +21,7 @@ import androidx.compose.material.icons.outlined.TheaterComedy
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Workspaces
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,27 +43,23 @@ import org.grakovne.lissen.common.LibraryOrderingOption
 import org.grakovne.lissen.common.isAvailableIn
 import org.grakovne.lissen.common.supportsHideCompleted
 import org.grakovne.lissen.domain.LibraryType
-import org.grakovne.lissen.ui.components.ApplicationSettingsItemComposable
 import org.grakovne.lissen.ui.components.LissenModalBottomSheet
 import org.grakovne.lissen.ui.components.SettingsOptionRow
 import org.grakovne.lissen.ui.components.SettingsPickerRow
 import org.grakovne.lissen.ui.components.SettingsSortOptionRow
 import org.grakovne.lissen.ui.components.SettingsToggleRow
-import org.grakovne.lissen.ui.navigation.AppNavigationService
 import org.grakovne.lissen.viewmodel.CachingModelView
 import org.grakovne.lissen.viewmodel.LibrarySettingsViewModel
 import org.grakovne.lissen.viewmodel.LibraryViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** How the Library tab's list is filtered, grouped and sorted; opened from the tab's top bar. */
 @Composable
-fun QuickSettingsComposable(
-  cachingModelView: CachingModelView = hiltViewModel(),
+fun LibraryViewSettingsSheet(
   onDismissRequest: () -> Unit,
-  onForceLocalToggled: () -> Unit,
   onHideCompletedToggled: () -> Unit,
   onGroupingSelected: (LibraryGrouping) -> Unit,
   onSortingChanged: () -> Unit,
-  navController: AppNavigationService,
+  cachingModelView: CachingModelView = hiltViewModel(),
   librarySettingsViewModel: LibrarySettingsViewModel = hiltViewModel(),
   libraryViewModel: LibraryViewModel = hiltViewModel(),
 ) {
@@ -83,25 +74,8 @@ fun QuickSettingsComposable(
   var groupingExpanded by remember { mutableStateOf(false) }
   var sortExpanded by remember { mutableStateOf(false) }
 
-  LissenModalBottomSheet(
-    containerColor = colorScheme.surface,
-    scrollable = false,
-    onDismissRequest = onDismissRequest,
-  ) {
-    Column(
-      modifier =
-        Modifier
-          .testTag("librarySettingsSheet")
-          .fillMaxWidth()
-          .verticalScroll(rememberScrollState()),
-    ) {
-      SettingsToggleRow(
-        title = stringResource(R.string.show_downloaded_content_only),
-        icon = Icons.Outlined.CloudOff,
-        checked = forceCache,
-        onClick = onForceLocalToggled,
-      )
-
+  LissenModalBottomSheet(onDismissRequest = onDismissRequest) {
+    Column(modifier = Modifier.testTag("libraryViewSettingsSheet").fillMaxWidth()) {
       val hideCompletedSupported = isLibrary && (forceCache || grouping.supportsHideCompleted())
 
       SettingsToggleRow(
@@ -176,19 +150,7 @@ fun QuickSettingsComposable(
         }
       }
 
-      Spacer(modifier = Modifier.height(8.dp))
-
-      HorizontalDivider(
-        thickness = 1.dp,
-        modifier = Modifier.padding(horizontal = 8.dp),
-      )
-
-      ApplicationSettingsItemComposable(
-        onClicked = {
-          onDismissRequest()
-          navController.showSettings()
-        },
-      )
+      Spacer(modifier = Modifier.height(16.dp))
     }
   }
 }

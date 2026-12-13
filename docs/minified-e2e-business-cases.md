@@ -48,8 +48,8 @@ same as the debug `androidTest` suite. The QA-stand ideas in `e2e-test-plan.md`
 |---|---|---|
 | 2.1 | Grid shows books after login | `libraryGrid`, ≥1 `bookItem_*` |
 | 2.2 | Search finds a known book | tap search (`a11y_search`), type title into `librarySearchField`, matching `bookItem_*` visible; clear (`a11y_clear`) → grid restored |
-| 2.3 | Quick settings sheet | tap `a11y_menu` → "Grouping" (Disabled / By Series / By Author) and "Sort by" options visible; pick "By Series" → `seriesItem_*` appear; revert to Disabled |
-| 2.4 | Hide finished / Downloaded only toggles | both rows present in the sheet; toggling "Downloaded only" shows offline-empty or filtered grid, no crash; revert |
+| 2.3 | Library view settings sheet | Library tab → tap the tune icon ("Library view settings") → "Grouping" (Disabled / By Series / By Author) and "Sort by" options visible; pick "By Series" → `seriesItem_*` appear; revert to Disabled |
+| 2.4 | Hide finished / Offline mode toggles | "Hide finished" in the view settings sheet, "Offline mode" in the drawer; toggling "Offline mode" shows offline-empty or filtered grid, no crash; revert |
 | 2.5 | Open a book → player | tap `bookItem_*` → `playerScreen` with title |
 | 2.6 | Continue listening shelf | after a playback (runs inside 3.x) shelf "Continue listening" non-empty |
 
@@ -153,7 +153,7 @@ effect (where observable in UI), restore default, back out.
 |---|---|---|
 | 6.1 | Download a chapter | player → Downloads tab → start download of the smallest chapter → "Available offline" (`a11y_available_offline`) state appears |
 | 6.2 | Play offline | `Shell.wifi.disable()` → downloaded chapter plays (position advances) |
-| 6.3 | Offline library filter | "Downloaded only" in library quick settings shows the downloaded book |
+| 6.3 | Offline library filter | "Offline mode" in library quick settings shows the downloaded book |
 | 6.4 | Downloads screen lists content | Settings → Downloads → "Manage saved content" shows the book; remove it → back to "No saved content yet" |
 | 6.5 | Reconnect | `Shell.wifi.enable()` → online browsing works again; app alive |
 

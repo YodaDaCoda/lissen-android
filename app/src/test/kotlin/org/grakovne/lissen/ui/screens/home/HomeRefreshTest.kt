@@ -1,4 +1,4 @@
-package org.grakovne.lissen.ui.screens.library
+package org.grakovne.lissen.ui.screens.home
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class LibraryRefreshTest {
+class HomeRefreshTest {
   @Test
   fun `refresh starts paging libraries and recent listening without serial waits`() =
     runTest {
