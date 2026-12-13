@@ -47,6 +47,9 @@ class LibraryViewModel
     private val _recentBookUpdating = MutableStateFlow(false)
     val recentBookUpdating: StateFlow<Boolean> = _recentBookUpdating.asStateFlow()
 
+    private val _recentLoaded = MutableStateFlow(false)
+    val recentLoaded: StateFlow<Boolean> = _recentLoaded.asStateFlow()
+
     private val _searchRequested = MutableStateFlow(false)
     val searchRequested: StateFlow<Boolean> = _searchRequested.asStateFlow()
 
@@ -229,6 +232,7 @@ class LibraryViewModel
           )
       } finally {
         _recentBookUpdating.value = false
+        _recentLoaded.value = true
       }
     }
 
